@@ -180,12 +180,13 @@ def fig_contrasts(plt, contrasts, model, out):
         ax.grid(axis="x", color=RULE, linewidth=0.6)
         ax.set_axisbelow(True)
     n_of = {(r["family"], r["a"], r["b"]): r["n"] for r in rows if r["measure"] == measures[0]}
-    axes[0].set_yticks(y, [f"{k[0]}: {condition_label(k[1])} vs {condition_label(k[2])}  (n={n_of.get(k, '?')})" for k, _ in pairs])
+    axes[0].set_yticks(y, [f"{k[0]}: {condition_label(k[1])} vs {condition_label(k[2])}  ({n_of.get(k, '?')} differ)" for k, _ in pairs])
     axes[0].tick_params(axis="y", length=0)
     handles = [plt.Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=INK, label="first condition (A)"),
                plt.Line2D([], [], marker="o", linestyle="", color=INK, label="second condition (B)")]
     axes[1].legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.32), ncol=2)
-    fig.text(0.99, -0.02, "p: exact McNemar, Holm-adjusted within each research question", ha="right", fontsize=7, color=MUTED)
+    fig.text(0.99, -0.02, "p: exact McNemar, Holm-adjusted within each research question. "
+             "'differ': questions where A and B disagree on the measure.", ha="right", fontsize=7, color=MUTED)
     _save(fig, out, "fig3_contrasts")
     return fig
 
