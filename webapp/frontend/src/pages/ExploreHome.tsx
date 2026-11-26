@@ -6,6 +6,8 @@ import { Command } from "cmdk";
 import { api, type Status } from "../api/client";
 import { fmtInt } from "../utils/labels";
 import { useDebounced, useTitle } from "../utils/hooks";
+import { hierarchySwatch } from "../utils/colors";
+import { TagPill } from "../components/bits";
 
 const STARTERS = [
   { id: "22298006", name: "Myocardial infarction" },
@@ -28,7 +30,7 @@ function HeroSearch() {
   const showList = q.length > 1;
   return (
     <Command shouldFilter={false} loop label="Search concepts" className="relative">
-      <div className="flex h-14 items-center gap-3 rounded-xl border border-rule-strong bg-surface px-4 shadow-node focus-within:border-ink focus-within:ring-4 focus-within:ring-focus/10">
+      <div className="flex h-14 items-center gap-3 rounded-xl border border-rule-strong bg-surface px-4 shadow-node focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
         <Search size={20} className="shrink-0 text-ink-3" />
         <Command.Input
           value={text} onValueChange={setText} autoFocus aria-label="Search concepts"
@@ -45,7 +47,7 @@ function HeroSearch() {
               className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{h.name}</span>
-                <span className="block truncate text-xs text-ink-3">{h.tag}{h.hierarchy && h.hierarchy.id !== h.id ? `, in ${h.hierarchy.name}` : ""}</span>
+                <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-ink-3"><TagPill tag={h.tag} />{h.hierarchy && h.hierarchy.id !== h.id ? `in ${h.hierarchy.name}` : ""}</span>
               </span>
               <span className="sctid shrink-0">{h.id}</span>
             </Command.Item>
@@ -73,7 +75,7 @@ export default function ExploreHome({ status }: { status: Status }) {
           <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-ink-3">
             <span className="mr-1">Start with</span>
             {STARTERS.map((s) => (
-              <Link key={s.id} to={`/concept/${s.id}`} className="rounded-md border border-rule bg-surface px-2.5 py-1 text-ink-2 hover:border-ink hover:text-ink">
+              <Link key={s.id} to={`/concept/${s.id}`} className="rounded-full border border-brand-line bg-surface px-3 py-1 text-brand-700 hover:border-brand hover:bg-brand-soft">
                 {s.name}
               </Link>
             ))}
@@ -96,10 +98,10 @@ export default function ExploreHome({ status }: { status: Status }) {
           {hierarchies.map((h) => (
             <li key={h.id}>
               <Link to={`/concept/${h.id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-rule py-2.5">
-                <span className="truncate text-[14.5px] group-hover:text-focus">{h.name}</span>
+                <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hierarchySwatch(h.name).bar }} /><span className="truncate text-[14.5px] group-hover:text-brand-700">{h.name}</span></span>
                 <span className="text-sm text-ink-3 tnum">{fmtInt(h.size)}</span>
                 <span className="col-span-2 mt-1.5 h-1 overflow-hidden rounded-full bg-wash">
-                  <span className="block h-full rounded-full bg-ink/80 transition-colors group-hover:bg-focus" style={{ width: `${Math.max(0.6, ((h.size ?? 0) / max) * 100)}%` }} />
+                  <span className="block h-full rounded-full transition-opacity group-hover:opacity-80" style={{ width: `${Math.max(0.6, ((h.size ?? 0) / max) * 100)}%`, background: hierarchySwatch(h.name).bar }} />
                 </span>
               </Link>
             </li>
@@ -117,9 +119,9 @@ export default function ExploreHome({ status }: { status: Status }) {
         <ul className="divide-y divide-rule border-y border-rule">
           {QUESTIONS.map((q) => (
             <li key={q.q}>
-              <Link to={`/ask?${q.q}`} className="group flex items-center justify-between gap-4 py-4 text-md hover:text-focus">
+              <Link to={`/ask?${q.q}`} className="group flex items-center justify-between gap-4 py-4 text-md hover:text-brand-700">
                 {q.text}
-                <ArrowUpRight size={18} className="shrink-0 text-ink-4 group-hover:text-focus" />
+                <ArrowUpRight size={18} className="shrink-0 text-ink-4 group-hover:text-brand" />
               </Link>
             </li>
           ))}

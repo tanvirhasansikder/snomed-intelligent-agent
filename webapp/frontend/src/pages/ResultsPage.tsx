@@ -28,7 +28,7 @@ function label(condition: string) {
 function Bar({ v, good }: { v: number; good: "high" | "low" }) {
   return (
     <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-wash" aria-hidden>
-      <span className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%`, background: good === "high" ? "#14213D" : "#8A93A6" }} />
+      <span className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%`, background: good === "high" ? "#2453D6" : "#8A93A6" }} />
     </span>
   );
 }

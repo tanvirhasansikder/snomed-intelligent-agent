@@ -16,7 +16,7 @@ function Answer({ value, empty, path }: { value: Ref[] | string | null; empty: s
       <ol className="relative space-y-1.5 border-l border-rule-strong pl-4">
         {value.map((c, i) => (
           <li key={`${c.id}-${i}`} className="relative flex items-baseline justify-between gap-3">
-            <span aria-hidden className={`absolute -left-[21px] top-[7px] h-2 w-2 rounded-full ${i === 0 || i === value.length - 1 ? "bg-ink" : "border border-ink-4 bg-surface"}`} />
+            <span aria-hidden className={`absolute -left-[21px] top-[7px] h-2 w-2 rounded-full ${i === 0 || i === value.length - 1 ? "bg-brand" : "border border-brand bg-surface"}`} />
             <span>{i > 0 && <span className="text-ink-3">is a </span>}<ConceptLink c={c} /></span>
             <span className="sctid shrink-0">{c.id}</span>
           </li>
@@ -43,7 +43,7 @@ export function ClaimRow({ claim, active, onHover }: { claim: Claim; active?: bo
     <li
       onMouseEnter={() => onHover?.(claim.cites)} onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(claim.cites)} onBlur={() => onHover?.(null)} tabIndex={0}
-      className={`relative grid gap-1.5 rounded-lg border bg-surface py-2.5 pl-4 pr-3 outline-none transition-colors ${active ? "border-ink/40" : "border-rule"}`}
+      className={`relative grid gap-1.5 rounded-lg border bg-surface py-2.5 pl-4 pr-3 outline-none transition-colors ${active ? "border-brand/50 shadow-[0_2px_8px_-4px_rgba(36,83,214,.4)]" : "border-rule"}`}
     >
       <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r" style={{ background: TONE_HEX[tone] }} />
       <div className="text-[14.5px] leading-6">
@@ -113,7 +113,7 @@ function EvidenceGraph({ r }: { r: AskResult }) {
   const g = useMemo(() => buildGraph(r, claimsOnly), [r, claimsOnly]);
   if (g.edges.length === 0) return null;
   return (
-    <div className="overflow-hidden rounded-xl border border-rule bg-[#F7F9FB]">
+    <div className="overflow-hidden rounded-xl border border-rule bg-[#F5F8FE]">
       {big && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface px-3 py-2 text-sm">
           <span className="text-ink-3">{claimsOnly ? "Showing only the links the claims rest on." : `Showing all ${r.evidence.edges.length} evidence links.`}</span>

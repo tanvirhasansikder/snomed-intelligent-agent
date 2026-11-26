@@ -13,7 +13,7 @@ import ResultsPage from "./pages/ResultsPage";
 function Mark() {
   return (
     <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="7" fill="#14213D" />
+      <rect width="32" height="32" rx="7" fill="#2453D6" />
       <circle cx="16" cy="8" r="3" fill="#fff" /><circle cx="9" cy="22" r="3" fill="#fff" /><circle cx="23" cy="22" r="3" fill="#0E8A6A" />
       <path d="M16 11v4M16 15l-6 4.5M16 15l6 4.5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
@@ -35,7 +35,7 @@ function Loading({ seconds }: { seconds: number }) {
           Reading 351,751 concepts and 574,430 IS_A links from snomed.db into memory. This takes about 40 seconds, once per start.
         </p>
         <div className="mt-5 h-1 overflow-hidden rounded-full bg-wash">
-          <div className="h-full rounded-full bg-ink transition-[width] duration-1000 ease-out" style={{ width: `${Math.min(95, (seconds / 45) * 100)}%` }} />
+          <div className="h-full rounded-full bg-brand transition-[width] duration-1000 ease-out" style={{ width: `${Math.min(95, (seconds / 45) * 100)}%` }} />
         </div>
         <div className="mt-2 text-xs text-ink-3 tnum">{seconds} s</div>
       </div>
@@ -69,7 +69,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-rule bg-paper/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-rule bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
           <NavLink to="/" className="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="SNOMED CT Explorer, home">
             <Mark />
@@ -80,7 +80,7 @@ export default function App() {
               const on = n.match(pathname);
               return (
                 <NavLink key={n.to} to={n.to} end={n.end} aria-current={on ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors sm:px-3 ${on ? "bg-surface font-medium text-ink shadow-node ring-1 ring-rule" : "text-ink-3 hover:text-ink"}`}>
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors sm:px-3 ${on ? "bg-brand-soft font-medium text-brand-700" : "text-ink-3 hover:bg-brand-tint hover:text-brand-700"}`}>
                   {n.label}
                 </NavLink>
               );
@@ -118,6 +118,14 @@ export default function App() {
           </Routes>
         )}
       </main>
+      {s?.ready && (
+        <footer className="mt-16 border-t border-rule bg-surface">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-xs text-ink-3 sm:px-6">
+            <span>Data: {s.release}, International concepts only. Runs locally on this computer.</span>
+            <span>NSU CSE499 capstone project</span>
+          </div>
+        </footer>
+      )}
       {s?.ready && <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />}
     </div>
   );

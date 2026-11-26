@@ -4,9 +4,10 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronRight, MessageSquareText, Maximize2, Minimize2 } from "lucide-react";
 import { api, ApiError, type Concept, type Ref } from "../api/client";
 import HierarchyGraph, { type GraphEdge, type GraphNode } from "../components/HierarchyGraph";
-import { ErrorNote, Section, Sctid, Skeleton } from "../components/bits";
+import { ErrorNote, TagPill, Section, Sctid, Skeleton } from "../components/bits";
 import { fmtInt } from "../utils/labels";
 import { useDebounced, useMedia, useTitle } from "../utils/hooks";
+import { tagSwatch } from "../utils/colors";
 
 function Breadcrumb({ path }: { path: Ref[] }) {
   const [open, setOpen] = useState(false);
@@ -55,7 +56,7 @@ function Children({ concept }: { concept: Concept }) {
       {concept.children_count > 8 && (
         <div className="relative mb-2">
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={`Filter all ${fmtInt(concept.children_count)} children`}
-            aria-label="Filter children" className="h-9 w-full rounded-md border border-rule bg-surface px-3 text-sm outline-none focus:border-ink" />
+            aria-label="Filter children" className="h-9 w-full rounded-md border border-rule bg-surface px-3 text-sm outline-none focus:border-brand" />
           {q && <span className="absolute right-3 top-2 text-xs text-ink-3 tnum">{pages.isFetching ? "" : `${fmtInt(total)} match`}</span>}
         </div>
       )}
@@ -119,7 +120,7 @@ function Lineage({ id }: { id: string }) {
           {tall ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
       </div>
-      <div className="bg-[#F6F8FA]">
+      <div className="bg-[#F5F8FE]">
         {isLoading || !graph ? <Skeleton className="h-[560px] w-full rounded-none" /> : (
           <HierarchyGraph nodes={graph.nodes} edges={graph.edges} onOpen={open}
             height={tall ? "calc(100vh - 110px)" : wide ? "min(68vh, 680px)" : 420} fitKey={`${id}-${tall}`}
@@ -127,9 +128,9 @@ function Lineage({ id }: { id: string }) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-4 py-2 text-xs text-ink-3">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-ink" />This concept</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-[#C5CCD7] bg-surface" />Ancestor</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-[#E1E5EB] bg-[#FAFBFC]" />Child</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-brand" />This concept</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-brand-line bg-surface" />Ancestor</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-[#BFE3DA] bg-[#F1F8F6]" />Child</span>
         <span className="ml-auto tnum">{data ? `${fmtInt(data.nodes.filter((n) => n.role === "ancestor").length)} ancestors` : ""}</span>
       </div>
     </section>
@@ -153,7 +154,7 @@ export default function ConceptPage() {
   const depth = c ? (c.depth.shortest === c.depth.longest ? String(c.depth.shortest) : `${c.depth.shortest} to ${c.depth.longest}`) : "";
   return (
     <div className="pb-20">
-      <header className="border-b border-rule bg-surface">
+      <header className="border-b border-t-[3px] border-b-rule bg-surface" style={{ borderTopColor: c ? tagSwatch(c.tag ?? c.hierarchy?.name).bar : "transparent" }}>
         <div className="mx-auto max-w-[1440px] px-4 pb-6 pt-5 sm:px-6">
           <div className="min-h-[20px]">{c && <Breadcrumb key={c.id} path={c.path} />}</div>
           {isLoading || !c ? (
@@ -163,7 +164,7 @@ export default function ConceptPage() {
               <div className="min-w-0 max-w-[78ch]">
                 <h1 className="text-xl font-semibold sm:text-2xl">{c.name}</h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-3">
-                  {c.tag && <span className="rounded-md bg-wash px-2 py-0.5 text-xs font-medium text-ink-2">{c.tag}</span>}
+                  <TagPill tag={c.tag} />
                   <Sctid id={c.id} />
                   {c.hierarchy && c.hierarchy.id !== c.id && (
                     <span>in <Link to={`/concept/${c.hierarchy.id}`} className="text-ink-2 hover:text-ink hover:underline">{c.hierarchy.name}</Link></span>

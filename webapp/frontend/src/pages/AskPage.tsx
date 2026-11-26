@@ -149,9 +149,9 @@ export default function AskPage({ status }: { status: Status }) {
             <legend className="field-label">Question</legend>
             <div className="space-y-1" role="radiogroup">
               {status.tasks.map((t) => (
-                <label key={t.id} className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${task === t.id ? "bg-surface font-medium ring-1 ring-ink/70" : "hover:bg-wash"}`}>
+                <label key={t.id} className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${task === t.id ? "bg-brand-tint font-medium text-brand-700 ring-1 ring-brand/60" : "hover:bg-brand-tint"}`}>
                   <input type="radio" name="task" value={t.id} checked={task === t.id} onChange={() => set("task", t.id)} className="sr-only" />
-                  <span className={`h-3.5 w-3.5 shrink-0 rounded-full border ${task === t.id ? "border-[4px] border-ink" : "border-ink-4"}`} aria-hidden />
+                  <span className={`h-3.5 w-3.5 shrink-0 rounded-full border ${task === t.id ? "border-[4px] border-brand" : "border-ink-4"}`} aria-hidden />
                   {t.text}
                 </label>
               ))}
@@ -169,9 +169,9 @@ export default function AskPage({ status }: { status: Status }) {
               {SYSTEM_ORDER.map((s) => {
                 const disabled = s === "D-RAG" && !status.dense_available;
                 return (
-                  <label key={s} className={`flex items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${system === s ? "bg-surface ring-1 ring-ink/70" : !disabled ? "hover:bg-wash" : ""}`}>
+                  <label key={s} className={`flex items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${system === s ? "bg-brand-tint ring-1 ring-brand/60" : !disabled ? "hover:bg-brand-tint" : ""}`}>
                     <input type="radio" name="system" value={s} checked={system === s} disabled={disabled} onChange={() => setSystem(s)} className="sr-only" />
-                    <span className={`mt-[3px] h-3.5 w-3.5 shrink-0 rounded-full border ${system === s ? "border-[4px] border-ink" : "border-ink-4"}`} aria-hidden />
+                    <span className={`mt-[3px] h-3.5 w-3.5 shrink-0 rounded-full border ${system === s ? "border-[4px] border-brand" : "border-ink-4"}`} aria-hidden />
                     <span><span className="font-medium">{SYSTEM_NAME[s]}</span><span className="block text-ink-3">{disabled ? "Needs the exported vectors in data/snomed_db/dense." : SHORT_HELP[s]}</span></span>
                   </label>
                 );
@@ -187,7 +187,7 @@ export default function AskPage({ status }: { status: Status }) {
             </div>
             <label className="flex cursor-pointer items-center gap-3 text-sm">
               <button type="button" role="switch" aria-checked={marked} disabled={!maskable} onClick={() => setMarked((m) => !m)}
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${marked ? "bg-ink" : "bg-rule-strong"}`}>
+                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${marked ? "bg-brand" : "bg-rule-strong"}`}>
                 <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${marked ? "translate-x-[18px]" : "translate-x-0.5"}`} />
               </button>
               Tell the model which lists are complete
@@ -198,7 +198,7 @@ export default function AskPage({ status }: { status: Status }) {
           <div>
             <label htmlFor="model" className="field-label">Answered by</label>
             <select id="model" value={model} onChange={(e) => setModel(e.target.value)}
-              className="h-10 w-full rounded-lg border border-rule bg-surface px-3 text-sm outline-none focus:border-ink">
+              className="h-10 w-full rounded-lg border border-rule bg-surface px-3 text-sm outline-none focus:border-brand">
               {status.models.map((m) => <option key={m} value={m}>{m === status.reference_model ? "Reference answerer (no model, free)" : m}</option>)}
             </select>
             <p className="mt-1.5 text-xs text-ink-3">
@@ -223,7 +223,7 @@ export default function AskPage({ status }: { status: Status }) {
             <div className="space-y-3 rounded-xl border border-rule bg-surface p-6">
               <div className="flex items-center gap-2 text-sm text-ink-2"><Loader2 size={16} className="animate-spin" />
                 {compare.isPending ? "Asking all five systems" : "Retrieving evidence and asking"}{model !== status.reference_model ? ", this can take 10 to 30 seconds" : ""}</div>
-              <div className="h-1 overflow-hidden rounded-full bg-wash"><div className="h-full w-1/3 animate-pulseline rounded-full bg-ink/60" /></div>
+              <div className="h-1 overflow-hidden rounded-full bg-wash"><div className="h-full w-1/3 animate-pulseline rounded-full bg-brand/60" /></div>
             </div>
           )}
           {!busy && mode === "one" && ask.data && <ResultView r={ask.data} />}

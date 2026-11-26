@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { CornerDownLeft, Search } from "lucide-react";
 import { api } from "../api/client";
 import { useDebounced } from "../utils/hooks";
+import { TagPill } from "./bits";
 
 export default function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [text, setText] = useState("");
@@ -48,7 +49,7 @@ export default function CommandSearch({ open, onOpenChange }: { open: boolean; o
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{h.name}</span>
-                  <span className="block truncate text-xs text-ink-3">{h.tag}{h.hierarchy && h.hierarchy.id !== h.id ? `, in ${h.hierarchy.name}` : ""}</span>
+                  <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-ink-3"><TagPill tag={h.tag} />{h.hierarchy && h.hierarchy.id !== h.id ? `in ${h.hierarchy.name}` : ""}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="sctid">{h.id}</span>

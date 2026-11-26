@@ -3,6 +3,7 @@ import { Check, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Ref } from "../api/client";
 import { OUTCOME_TEXT, OUTCOME_TONE, TONE_SOFT, type Tone } from "../utils/labels";
+import { tagSwatch } from "../utils/colors";
 
 export function Sctid({ id, className = "" }: { id: string; className?: string }) {
   const [copied, setCopied] = useState(false);
@@ -39,7 +40,7 @@ export function OutcomeBadge({ outcome }: { outcome: string }) {
 
 export function ConceptLink({ c, className = "" }: { c: Ref; className?: string }) {
   return (
-    <Link to={`/concept/${c.id}`} className={`text-ink underline decoration-rule-strong underline-offset-[3px] hover:decoration-ink ${className}`}>
+    <Link to={`/concept/${c.id}`} className={`text-ink underline decoration-brand-line underline-offset-[3px] hover:text-brand-700 hover:decoration-brand ${className}`}>
       {c.name}
     </Link>
   );
@@ -60,7 +61,7 @@ export function Segmented<T extends string | number>({
             key={String(o.value)} type="button" role="radio" aria-checked={on} title={o.hint}
             disabled={disabled || o.disabled}
             onClick={() => onChange(o.value)}
-            className={`h-8 rounded-md px-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-ink text-white" : "text-ink-2 hover:bg-wash"}`}
+            className={`h-8 rounded-md px-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand text-white" : "text-ink-2 hover:bg-brand-tint"}`}
           >
             {o.label}
           </button>
@@ -93,4 +94,14 @@ export function ErrorNote({ title, detail }: { title: string; detail?: string })
 
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-wash ${className}`} />;
+}
+
+export function TagPill({ tag, className = "" }: { tag: string | null | undefined; className?: string }) {
+  if (!tag) return null;
+  const s = tagSwatch(tag);
+  return (
+    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${className}`} style={{ background: s.bg, color: s.fg }}>
+      {tag}
+    </span>
+  );
 }

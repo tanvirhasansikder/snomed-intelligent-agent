@@ -22,19 +22,19 @@ const W = 196;
 const H = 46;
 
 const NODE_STYLE: Record<GraphNode["variant"], string> = {
-  focus: "bg-ink text-white border-ink shadow-[0_6px_16px_-6px_rgba(20,33,61,.55)]",
-  target: "bg-surface text-ink border-ink ring-1 ring-ink",
-  ancestor: "bg-surface text-ink border-[#D3D9E2]",
+  focus: "bg-brand text-white border-brand shadow-[0_6px_18px_-6px_rgba(36,83,214,.6)]",
+  target: "bg-brand-soft text-brand-700 border-brand ring-1 ring-brand",
+  ancestor: "bg-surface text-ink border-brand-line",
   evidence: "bg-surface text-ink border-[#D3D9E2]",
-  child: "bg-[#FAFBFC] text-ink-2 border-[#E1E5EB]",
+  child: "bg-[#F1F8F6] text-[#0E6E61] border-[#BFE3DA]",
   withheld: "bg-transparent text-ink-3 border-dashed border-ink-4",
   outside: "bg-wash text-ink-2 border-[#D3D9E2]",
-  more: "bg-transparent text-ink-3 border-dashed border-[#C5CCD7] rounded-full",
+  more: "bg-white/70 text-[#0E6E61] border-dashed border-[#9ED3C6] rounded-full",
 };
 
 const EDGE_STYLE: Record<NonNullable<GraphEdge["variant"]>, { stroke: string; dash?: string; width: number }> = {
-  plain: { stroke: "#BCC4CF", width: 1.25 },
-  muted: { stroke: "#D3D9E1", width: 1.25 },
+  plain: { stroke: "#A9B9E6", width: 1.3 },
+  muted: { stroke: "#A8D8CC", width: 1.25 },
   evidence: { stroke: "#9AA3B3", width: 1.4 },
   withheld: { stroke: "#B4BCC9", width: 1.4, dash: "2 5" },
   supported: { stroke: "#0E8A6A", width: 2.6 },
@@ -49,7 +49,7 @@ const ConceptNode = memo(({ data }: NodeProps<Node<Data>>) => {
   const clickable = !!data.onOpen && data.variant !== "focus" && data.variant !== "more";
   return (
     <div
-      className={`flex h-[46px] w-[196px] items-center rounded-lg border px-3 transition-[border-color,box-shadow] ${NODE_STYLE[data.variant]} ${clickable ? "cursor-pointer hover:border-ink/60 hover:shadow-node" : ""} ${data.variant === "more" ? "justify-center" : ""}`}
+      className={`flex h-[46px] w-[196px] items-center rounded-lg border px-3 transition-[border-color,box-shadow] ${NODE_STYLE[data.variant]} ${clickable ? "cursor-pointer hover:border-brand hover:shadow-[0_4px_12px_-4px_rgba(36,83,214,.35)]" : ""} ${data.variant === "more" ? "justify-center" : ""}`}
       title={data.variant === "more" ? data.name : `${data.name}${data.tag ? ` (${data.tag})` : ""}\n${data.id}${data.note ? `\n${data.note}` : ""}`}
     >
       <Handle type="target" position={Position.Top} />
