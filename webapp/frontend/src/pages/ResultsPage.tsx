@@ -27,15 +27,15 @@ function label(condition: string) {
 
 function Bar({ v, good }: { v: number; good: "high" | "low" }) {
   return (
-    <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-wash" aria-hidden>
-      <span className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%`, background: good === "high" ? "#2453D6" : "#8A93A6" }} />
+    <span className="mt-1 block h-1 w-full overflow-hidden bg-wash" aria-hidden>
+      <span className="block h-full" style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%`, background: good === "high" ? "#23406E" : "#939A96" }} />
     </span>
   );
 }
 
 function SummaryTable({ rows }: { rows: Record<string, string>[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-rule bg-surface">
+    <div className="overflow-x-auto rounded border border-rule bg-surface">
       <table className="w-full min-w-[860px] text-sm">
         <thead>
           <tr className="border-b border-rule text-left text-ink-3">
@@ -88,7 +88,7 @@ function Outcomes({ rows }: { rows: Record<string, string>[] }) {
           <li key={`${r.system}-${r.evidence_sufficient}`} className="grid grid-cols-[minmax(0,200px)_minmax(0,1fr)] items-center gap-4 text-sm">
             <span className="min-w-0"><span className="block truncate font-medium">{l.main}</span><span className="block truncate text-xs text-ink-3">{l.sub || l.code}</span></span>
             <span>
-              <span className="flex h-3 overflow-hidden rounded-full bg-wash" role="img"
+              <span className="flex h-3 overflow-hidden bg-wash" role="img"
                 aria-label={parts.map((p) => `${p.n} ${p.k}`).join(", ")}>
                 {parts.map((p) => p.n > 0 && <span key={p.k} style={{ width: `${(p.n / n) * 100}%`, background: p.c }} />)}
               </span>
@@ -106,7 +106,7 @@ function Outcomes({ rows }: { rows: Record<string, string>[] }) {
 function Contrasts({ rows }: { rows: Record<string, string>[] }) {
   const main = rows.filter((r) => r.scope === "all");
   return (
-    <div className="overflow-x-auto rounded-xl border border-rule bg-surface">
+    <div className="overflow-x-auto rounded border border-rule bg-surface">
       <table className="w-full min-w-[760px] text-sm">
         <thead><tr className="border-b border-rule text-left text-ink-3">
           {["Question", "Comparison", "Measure", "A", "B", "Pairs", "p (Holm)"].map((h) => <th key={h} scope="col" className="px-3 py-3 font-medium first:pl-4">{h}</th>)}
@@ -181,7 +181,7 @@ export default function ResultsPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-24 pt-10 sm:px-6">
       <header className="max-w-[68ch]">
-        <h1 className="text-xl font-semibold sm:text-2xl">Study results</h1>
+        <h1 className="font-serif text-2xl font-semibold">Study results</h1>
         <p className="mt-2 text-ink-3">
           Read from the analysis tables on this computer. Nothing here is final until the run is complete and the protocol's analysis has been done.
         </p>
@@ -190,7 +190,7 @@ export default function ResultsPage() {
         {isLoading && <Skeleton className="h-64 w-full" />}
         {error && <ErrorNote title="The results could not be read." detail={(error as Error).message} />}
         {data && stages.length === 0 && (
-          <div className="rounded-xl border border-dashed border-rule-strong p-8">
+          <div className="rounded border border-dashed border-rule-strong p-8">
             <p className="font-medium">No study runs on this computer yet.</p>
             <p className="mt-1 text-sm text-ink-3">Results appear here once results\v3_cse499 or results\v3_pilot exists.</p>
           </div>
@@ -199,7 +199,7 @@ export default function ResultsPage() {
           <>
             <div className="mb-8 flex flex-wrap items-center gap-4">
               {stages.length > 1 && <Segmented label="Run" value={stage.id} onChange={setPick} options={stages.map((s) => ({ value: s.id, label: s.label }))} />}
-              {stages.length === 1 && <span className="rounded-full bg-memory-soft px-2.5 py-0.5 text-xs font-medium text-memory">{stage.label}</span>}
+              {stages.length === 1 && <span className="rounded-sm bg-memory-soft px-1.5 py-px text-xs font-semibold text-memory">{stage.label}</span>}
               <span className="text-sm text-ink-3">
                 {fmtInt(stage.rows)} answers recorded
                 {stage.analysed_at && `, analysed ${new Date(stage.analysed_at * 1000).toLocaleString()}`}

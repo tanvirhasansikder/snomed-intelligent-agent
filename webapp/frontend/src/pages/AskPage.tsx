@@ -31,7 +31,7 @@ function Stacked({ r }: { r: AskResult }) {
   if (!total) return <span className="text-xs text-ink-4">no claims</span>;
   return (
     <span className="flex w-full max-w-[160px] items-center gap-2">
-      <span className="flex h-2 flex-1 overflow-hidden rounded-full bg-wash" aria-label={counts.map((c) => `${c.n} ${c.title.toLowerCase()}`).join(", ")}>
+      <span className="flex h-2 flex-1 overflow-hidden bg-wash" aria-label={counts.map((c) => `${c.n} ${c.title.toLowerCase()}`).join(", ")}>
         {counts.map((c) => c.n > 0 && <span key={c.tone} style={{ width: `${(c.n / total) * 100}%`, background: TONE_HEX[c.tone] }} />)}
       </span>
       <span className="text-xs text-ink-3 tnum">{total}</span>
@@ -43,7 +43,7 @@ function CompareTable({ results, skipped, selected, onSelect }: {
   results: AskResult[]; skipped: { system: string; reason: string }[]; selected: string; onSelect: (s: string) => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-rule bg-surface">
+    <div className="overflow-hidden rounded border border-rule bg-surface">
       <div role="tablist" aria-label="Systems" className="divide-y divide-rule">
         {results.map((r) => {
           const on = r.system === selected;
@@ -70,7 +70,7 @@ function CompareTable({ results, skipped, selected, onSelect }: {
 
 function EmptyState() {
   return (
-    <div className="rounded-xl border border-dashed border-rule-strong px-6 py-10 sm:px-10">
+    <div className="rounded border border-dashed border-rule-strong px-6 py-10 sm:px-10">
       <h2 className="text-lg font-semibold">Each claim gets a colour</h2>
       <p className="mt-2 max-w-[60ch] text-ink-3">
         The model has to back its answer with claims such as “X is a direct child of Y”. Every claim is then checked against
@@ -141,7 +141,7 @@ export default function AskPage({ status }: { status: Status }) {
         <form className="space-y-7"
           onSubmit={(e) => { e.preventDefault(); if (ready) run("one"); }} aria-label="Question">
           <div>
-            <h1 className="text-xl font-semibold">Ask and verify</h1>
+            <h1 className="font-serif text-2xl font-semibold">Ask and verify</h1>
             <p className="mt-1 text-sm text-ink-3">Same pipeline as the study, on the same release.</p>
           </div>
 
@@ -149,7 +149,7 @@ export default function AskPage({ status }: { status: Status }) {
             <legend className="field-label">Question</legend>
             <div className="space-y-1" role="radiogroup">
               {status.tasks.map((t) => (
-                <label key={t.id} className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${task === t.id ? "bg-brand-tint font-medium text-brand-700 ring-1 ring-brand/60" : "hover:bg-brand-tint"}`}>
+                <label key={t.id} className={`flex cursor-pointer items-center gap-3 border-l-[3px] px-3 py-1.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${task === t.id ? "border-brand bg-brand-tint font-semibold text-ink" : "border-transparent hover:bg-wash"}`}>
                   <input type="radio" name="task" value={t.id} checked={task === t.id} onChange={() => set("task", t.id)} className="sr-only" />
                   <span className={`h-3.5 w-3.5 shrink-0 rounded-full border ${task === t.id ? "border-[4px] border-brand" : "border-ink-4"}`} aria-hidden />
                   {t.text}
@@ -169,7 +169,7 @@ export default function AskPage({ status }: { status: Status }) {
               {SYSTEM_ORDER.map((s) => {
                 const disabled = s === "D-RAG" && !status.dense_available;
                 return (
-                  <label key={s} className={`flex items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${system === s ? "bg-brand-tint ring-1 ring-brand/60" : !disabled ? "hover:bg-brand-tint" : ""}`}>
+                  <label key={s} className={`flex items-start gap-3 border-l-[3px] px-3 py-1.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${system === s ? "border-brand bg-brand-tint" : !disabled ? "border-transparent hover:bg-wash" : "border-transparent"}`}>
                     <input type="radio" name="system" value={s} checked={system === s} disabled={disabled} onChange={() => setSystem(s)} className="sr-only" />
                     <span className={`mt-[3px] h-3.5 w-3.5 shrink-0 rounded-full border ${system === s ? "border-[4px] border-brand" : "border-ink-4"}`} aria-hidden />
                     <span><span className="font-medium">{SYSTEM_NAME[s]}</span><span className="block text-ink-3">{disabled ? "Needs the exported vectors in data/snomed_db/dense." : SHORT_HELP[s]}</span></span>
@@ -185,11 +185,9 @@ export default function AskPage({ status }: { status: Status }) {
               <Segmented label="Withhold links the answer needs" value={withheld} onChange={setWithheld} disabled={!maskable}
                 options={[0, 25, 50, 75].map((v) => ({ value: v, label: `${v}%` }))} />
             </div>
-            <label className="flex cursor-pointer items-center gap-3 text-sm">
-              <button type="button" role="switch" aria-checked={marked} disabled={!maskable} onClick={() => setMarked((m) => !m)}
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${marked ? "bg-brand" : "bg-rule-strong"}`}>
-                <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${marked ? "translate-x-[18px]" : "translate-x-0.5"}`} />
-              </button>
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+              <input type="checkbox" checked={marked} disabled={!maskable} onChange={(e) => setMarked(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#23406E]" />
               Tell the model which lists are complete
             </label>
             {!maskable && <p className="text-xs text-ink-3">Only graph evidence can be withheld.</p>}
@@ -220,10 +218,10 @@ export default function AskPage({ status }: { status: Status }) {
         <div className="min-w-0 scroll-mt-20" aria-live="polite" ref={resultsRef}>
           {error && <div className="mb-6"><ErrorNote title="That question could not be asked." detail={(error as Error).message} /></div>}
           {busy && (
-            <div className="space-y-3 rounded-xl border border-rule bg-surface p-6">
+            <div className="space-y-3 rounded border border-rule bg-surface p-6">
               <div className="flex items-center gap-2 text-sm text-ink-2"><Loader2 size={16} className="animate-spin" />
                 {compare.isPending ? "Asking all five systems" : "Retrieving evidence and asking"}{model !== status.reference_model ? ", this can take 10 to 30 seconds" : ""}</div>
-              <div className="h-1 overflow-hidden rounded-full bg-wash"><div className="h-full w-1/3 animate-pulseline rounded-full bg-brand/60" /></div>
+              <div className="h-1 overflow-hidden bg-wash"><div className="h-full w-1/3 animate-pulseline bg-brand/60" /></div>
             </div>
           )}
           {!busy && mode === "one" && ask.data && <ResultView r={ask.data} />}

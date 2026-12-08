@@ -8,6 +8,20 @@ export type Status = {
   reference_model: string; systems: { id: string; help: string }[];
   tasks: { id: string; text: string; needs_y: boolean }[]; loading_seconds: number;
   concepts?: number; edges?: number; hierarchies?: Hierarchy[]; dense_available?: boolean;
+  note_ready?: boolean; note_error?: string | null;
+};
+
+export type NoteConcept = Ref & { hierarchy: Hierarchy | null };
+export type NoteMention = {
+  start: number; end: number; text: string; expanded: string | null;
+  context: "negated" | "history" | "family" | null;
+  concept: NoteConcept; alternatives: NoteConcept[]; more_alternatives: number;
+};
+export type NoteFound = NoteConcept & { mentions: number[]; count: number; context: NoteMention["context"] | "mixed" };
+export type NoteAnalysis = { mentions: NoteMention[]; concepts: NoteFound[]; characters: number; index_names: number };
+export type NoteGraph = {
+  focus: string[]; nodes: (Ref & { role: "focus" | "shared" | "ancestor"; shared: number })[];
+  edges: { child: string; parent: string }[]; meeting_points: (Ref & { shared: number })[];
 };
 
 export type SearchHit = Ref & { hierarchy: Hierarchy | null };
@@ -85,4 +99,7 @@ export const api = {
       method: "POST", body: JSON.stringify(req),
     }),
   results: () => call<{ stages: Stage[] }>("/api/results"),
+  analyzeNote: (text: string, allTypes: boolean) =>
+    call<NoteAnalysis>("/api/note/analyze", { method: "POST", body: JSON.stringify({ text, all_types: allTypes }) }),
+  noteGraph: (ids: string[]) => call<NoteGraph>("/api/note/graph", { method: "POST", body: JSON.stringify({ ids }) }),
 };

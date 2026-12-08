@@ -43,7 +43,7 @@ export function ClaimRow({ claim, active, onHover }: { claim: Claim; active?: bo
     <li
       onMouseEnter={() => onHover?.(claim.cites)} onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(claim.cites)} onBlur={() => onHover?.(null)} tabIndex={0}
-      className={`relative grid gap-1.5 rounded-lg border bg-surface py-2.5 pl-4 pr-3 outline-none transition-colors ${active ? "border-brand/50 shadow-[0_2px_8px_-4px_rgba(36,83,214,.4)]" : "border-rule"}`}
+      className={`relative grid gap-1.5 rounded-lg border bg-surface py-2.5 pl-4 pr-3 outline-none transition-colors ${active ? "border-brand" : "border-rule"}`}
     >
       <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r" style={{ background: TONE_HEX[tone] }} />
       <div className="text-[14.5px] leading-6">
@@ -113,7 +113,7 @@ function EvidenceGraph({ r }: { r: AskResult }) {
   const g = useMemo(() => buildGraph(r, claimsOnly), [r, claimsOnly]);
   if (g.edges.length === 0) return null;
   return (
-    <div className="overflow-hidden rounded-xl border border-rule bg-[#F5F8FE]">
+    <div className="chart-grid overflow-hidden rounded border border-rule">
       {big && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface px-3 py-2 text-sm">
           <span className="text-ink-3">{claimsOnly ? "Showing only the links the claims rest on." : `Showing all ${r.evidence.edges.length} evidence links.`}</span>
@@ -199,7 +199,7 @@ export default function ResultView({ r }: { r: AskResult }) {
   return (
     <div className="animate-rise space-y-8">
       <h2 className="text-lg font-semibold">{questionTitle(r)}</h2>
-      <div className="grid gap-6 rounded-xl border border-rule bg-surface p-5 sm:p-6 md:grid-cols-2">
+      <div className="grid gap-6 rounded border border-rule bg-surface p-5 sm:p-6 md:grid-cols-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <OutcomeBadge outcome={r.outcome} />

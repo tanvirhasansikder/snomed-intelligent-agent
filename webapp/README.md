@@ -5,6 +5,10 @@ pipeline. Three sections:
 
 * **Explore**: search any concept, see its parents, children, synonyms, attributes and the
   full ancestor graph.
+* **Patient note**: paste a clinical note and see the SNOMED CT concepts it mentions, highlighted in the
+  text and grouped by type, with simple negation and history marks, and one graph of where they meet.
+  Matching is local dictionary matching against the names in snomed.db (`webapp/note_concepts.py`); the
+  note is not saved and is not sent to any model. The name index is built a few seconds after the graph loads.
 * **Ask and verify**: ask one of the six question types with any retrieval system, withhold
   needed links, and see every claim checked against the release. "Compare all systems" runs
   all five. The default answerer is the deterministic reference (no model, no quota);

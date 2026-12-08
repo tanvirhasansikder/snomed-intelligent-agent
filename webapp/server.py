@@ -19,6 +19,7 @@ import json
 import os
 import threading
 import time
+from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from crawler.local_client import RELEASE, split_fsn
 from evaluation.tasks import reference_answer
 from evaluation.text_retrieval import parse_card
 from knowledge_graph.snomed_db_loader import ROOT_ID
+from webapp.note_concepts import MAX_ALTERNATIVES, MAX_NOTE_CHARS
 from ui.ask_verify import (
     NEEDS_TARGET, SYSTEM_HELP, SYSTEMS, TASK_TEXT, AskVerify, DemoError, ReadThroughCache, describe_label, make_item,
 )
@@ -63,6 +65,8 @@ class State:
         self.loaded_at = None
         self.top_level = {}
         self.top_level_sizes = {}
+        self.note = None                 # NoteMatcher, built after the graph so the app is usable sooner
+        self.note_error = None
         self._llms = {}
         self._lock = threading.Lock()
 
@@ -91,6 +95,12 @@ class State:
             self.loaded_at = time.time()
         except Exception as exc:                      # shown on the status endpoint
             self.error = f"{type(exc).__name__}: {exc}"
+            return
+        try:
+            from webapp.note_concepts import NoteMatcher
+            self.note = NoteMatcher(self.demo.graph, DB)
+        except Exception as exc:
+            self.note_error = f"{type(exc).__name__}: {exc}"
 
     def require(self):
         if self.error:
@@ -130,6 +140,16 @@ async def _lifespan(_app):
 
 
 app = FastAPI(title="SNOMED CT Intelligent Explorer", version="1.0", lifespan=_lifespan)
+
+
+@app.middleware("http")
+async def _always_fresh_frontend(request, call_next):
+    """The built files keep stable names (assets/app.js), so tell the browser to re-check them on every load;
+    otherwise it can keep showing an old version after a rebuild. Unchanged files still come back as 304."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 # ----------------------------------------------------------------------
@@ -313,7 +333,8 @@ def status():
         graph = state.demo.graph
         body.update({"concepts": len(graph.names), "edges": graph.edge_count(),
                      "hierarchies": [{"id": c, "name": n, "size": state.top_level_sizes.get(c, 0)} for c, n in sorted(state.top_level.items(), key=lambda kv: kv[1])],
-                     "dense_available": state.demo.dense_dir is not None})
+                     "dense_available": state.demo.dense_dir is not None,
+                     "note_ready": state.note is not None, "note_error": state.note_error})
     return body
 
 
@@ -418,6 +439,74 @@ def compare(req: CompareRequest):
                 raise
             skipped.append({"system": system, "reason": exc.detail})
     return {"results": results, "skipped": skipped}
+
+
+class NoteRequest(BaseModel):
+    text: str = Field(..., max_length=MAX_NOTE_CHARS)
+    all_types: bool = False
+
+
+def _note_concept(demo, concept_id):
+    return dict(_concept_ref(demo, concept_id), hierarchy=_hierarchy_of(demo, concept_id))
+
+
+@app.post("/api/note/analyze")
+def note_analyze(req: NoteRequest):
+    """SNOMED CT concepts mentioned in a patient note. Runs locally; the note is not stored or sent anywhere."""
+    demo = state.require()
+    if state.note is None:
+        if state.note_error:
+            raise HTTPException(500, f"The note index could not be built: {state.note_error}")
+        raise HTTPException(503, "Still building the name index for notes. Try again in a few seconds.")
+    mentions, concepts = [], {}
+    for m in state.note.find(req.text, all_types=req.all_types):
+        best, others = m["concept_ids"][0], m["concept_ids"][1:MAX_ALTERNATIVES + 1]
+        mentions.append({"start": m["start"], "end": m["end"], "text": m["text"], "expanded": m["expanded"],
+                         "context": m["context"], "concept": _note_concept(demo, best),
+                         "alternatives": [_note_concept(demo, c) for c in others],
+                         "more_alternatives": max(0, len(m["concept_ids"]) - 1 - len(others))})
+        entry = concepts.setdefault(best, dict(_note_concept(demo, best), mentions=[], contexts=[]))
+        entry["mentions"].append(len(mentions) - 1)
+        entry["contexts"].append(m["context"])
+    for entry in concepts.values():
+        ctx = entry.pop("contexts")
+        entry["count"] = len(ctx)
+        entry["context"] = ctx[0] if len(set(ctx)) == 1 else "mixed"
+    order = sorted(concepts.values(), key=lambda e: e["mentions"][0])
+    return {"mentions": mentions, "concepts": order, "characters": len(req.text), "index_names": len(state.note)}
+
+
+class NoteGraphRequest(BaseModel):
+    ids: list[str] = Field(..., min_length=1, max_length=40)
+
+
+@app.post("/api/note/graph")
+def note_graph(req: NoteGraphRequest):
+    """The ancestors of several concepts merged into one graph; ``shared`` counts how many of them sit below a node."""
+    demo = state.require()
+    graph = demo.graph
+    focus = [c for c in dict.fromkeys(req.ids) if c in graph]
+    if not focus:
+        raise HTTPException(404, "None of these concepts is in the International view")
+    below = defaultdict(int)
+    nodes = set(focus)
+    for c in focus:
+        for a in graph.ancestors(c):
+            below[a] += 1
+            nodes.add(a)
+    if ROOT_ID not in focus:          # everything meets at the root, so it says nothing here
+        nodes.discard(ROOT_ID)
+    edges = [{"child": c, "parent": p} for c in nodes for p in graph.parents_of(c) if p in nodes]
+    out = []
+    for n in sorted(nodes):
+        role = "focus" if n in focus else ("shared" if below[n] >= 2 else "ancestor")
+        out.append(dict(_concept_ref(demo, n), role=role, shared=below.get(n, 0)))
+    meeting = [n for n in nodes if n not in focus and below[n] >= 2
+               and not any(below.get(ch, 0) >= below[n] and ch in nodes and ch not in focus
+                           for ch in graph.children_of(n))]
+    return {"focus": focus, "nodes": out, "edges": edges,
+            "meeting_points": sorted((dict(_concept_ref(demo, n), shared=below[n]) for n in meeting),
+                                     key=lambda r: (-r["shared"], r["name"].lower()))}
 
 
 def _read_csv(path):

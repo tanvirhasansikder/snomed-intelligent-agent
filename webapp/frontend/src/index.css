@@ -4,34 +4,52 @@
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  body { @apply bg-paper text-ink font-sans text-base; font-feature-settings: "ss02"; }
-  ::selection { background: #C7D4F6; }
-  :focus-visible { outline: 2px solid #2453D6; outline-offset: 2px; border-radius: 4px; }
-  h1, h2, h3 { letter-spacing: -0.012em; }
+  body { @apply bg-paper text-ink font-sans text-base; }
+  ::selection { background: #FFE680; color: #1D2321; }
+  :focus-visible { outline: 2px solid #23406E; outline-offset: 2px; border-radius: 2px; }
+  h1, h2, h3 { letter-spacing: -0.005em; }
+  a { text-underline-offset: 3px; }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 h-10 text-sm font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-brand text-white shadow-[0_1px_2px_rgba(36,83,214,.3)] hover:bg-brand-600; }
-  .btn-quiet { @apply btn bg-surface text-brand-700 border border-brand-line hover:border-brand hover:bg-brand-tint; }
-  .field-label { @apply block text-sm font-medium text-ink-2 mb-1.5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-3.5 h-9 text-sm font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-600 active:bg-brand-700; }
+  .btn-quiet { @apply btn bg-surface text-ink-2 border border-rule-strong hover:border-ink-3 hover:text-ink; }
+  .field-label { @apply block text-sm font-semibold text-ink mb-1.5; }
   .hairline { @apply border-rule; }
-  .sctid { @apply font-mono text-[12.5px] tracking-tight text-ink-3; }
+  .sctid { @apply font-sans text-[12.5px] text-ink-3; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
   .tnum { font-variant-numeric: tabular-nums; }
+  .panel { @apply border border-rule bg-surface rounded; }
+  .panel-head { @apply flex items-center justify-between gap-3 border-b border-rule bg-[#FAFAF8] px-4 py-2; }
 }
 
 /* React Flow: quiet chrome that matches the page */
 .react-flow__attribution { display: none; }
-.react-flow__controls { box-shadow: none; border: 1px solid #DDE2E9; border-radius: 8px; overflow: hidden; }
-.react-flow__controls-button { border-bottom: 1px solid #DDE2E9; width: 30px; height: 30px; }
+.react-flow__controls { box-shadow: none; border: 1px solid #D9DDD8; border-radius: 3px; overflow: hidden; }
+.react-flow__controls-button { border-bottom: 1px solid #D9DDD8; width: 28px; height: 28px; }
 .react-flow__handle { opacity: 0; pointer-events: none; }
 .react-flow__node:focus-visible { outline: none; }
-.react-flow__node:focus-visible > div { outline: 2px solid #2453D6; outline-offset: 2px; }
+.react-flow__node:focus-visible > div { outline: 2px solid #23406E; outline-offset: 2px; }
 
 /* cmdk */
-[cmdk-item][data-selected="true"] { background: #E8EEFC; }
-[cmdk-group-heading] { @apply px-3 pt-3 pb-1 text-xs font-medium text-ink-3; }
+[cmdk-item][data-selected="true"] { background: #F1F4F8; box-shadow: inset 3px 0 0 #23406E; }
+[cmdk-group-heading] { @apply px-3 pt-3 pb-1 text-xs font-semibold text-ink-3; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* graph paper behind hierarchy graphs */
+.chart-grid {
+  background-color: #F8F9F7;
+  background-image: linear-gradient(#ECEEEA 1px, transparent 1px), linear-gradient(90deg, #ECEEEA 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ruled lines behind the note while typing, matched to the 30px line height */
+.note-lines {
+  background-image: linear-gradient(to bottom, transparent 29px, #E6E9E5 29px);
+  background-size: 100% 30px;
+  background-position: 0 7px;
+  background-attachment: local;
 }

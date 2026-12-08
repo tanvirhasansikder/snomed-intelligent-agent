@@ -111,3 +111,8 @@ def test_results_and_frontend_fallback(client, tmp_path, monkeypatch):
     monkeypatch.setattr(server, "STATIC", static)
     assert "app" in client.get("/explore/123").text
     assert client.get("/api/nope").status_code == 404
+
+
+def test_frontend_files_are_always_revalidated(client):
+    assert client.get("/api/status").headers.get("cache-control") is None
+    assert client.get("/some/page").headers["cache-control"] == "no-cache"

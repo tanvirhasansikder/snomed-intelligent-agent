@@ -7,7 +7,6 @@ import HierarchyGraph, { type GraphEdge, type GraphNode } from "../components/Hi
 import { ErrorNote, TagPill, Section, Sctid, Skeleton } from "../components/bits";
 import { fmtInt } from "../utils/labels";
 import { useDebounced, useMedia, useTitle } from "../utils/hooks";
-import { tagSwatch } from "../utils/colors";
 
 function Breadcrumb({ path }: { path: Ref[] }) {
   const [open, setOpen] = useState(false);
@@ -109,8 +108,8 @@ function Lineage({ id }: { id: string }) {
   const open = (n: string) => (n === "__more" ? document.getElementById("children")?.scrollIntoView({ behavior: "smooth" }) : navigate(`/concept/${n}`));
   return (
     <section aria-labelledby="lineage-h"
-      className={`overflow-hidden rounded-xl border border-rule bg-surface ${tall ? "fixed inset-3 z-40 shadow-pop" : ""}`}>
-      <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5">
+      className={`overflow-hidden rounded border border-rule bg-surface ${tall ? "fixed inset-3 z-40 shadow-pop" : ""}`}>
+      <div className="panel-head">
         <div className="flex min-w-0 items-baseline gap-3">
           <h2 id="lineage-h" className="text-sm font-semibold">Lineage</h2>
           <span className="hidden truncate text-xs text-ink-3 sm:inline">Every ancestor up to the root. Click a concept to open it.</span>
@@ -120,7 +119,7 @@ function Lineage({ id }: { id: string }) {
           {tall ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
       </div>
-      <div className="bg-[#F5F8FE]">
+      <div className="chart-grid">
         {isLoading || !graph ? <Skeleton className="h-[560px] w-full rounded-none" /> : (
           <HierarchyGraph nodes={graph.nodes} edges={graph.edges} onOpen={open}
             height={tall ? "calc(100vh - 110px)" : wide ? "min(68vh, 680px)" : 420} fitKey={`${id}-${tall}`}
@@ -128,9 +127,9 @@ function Lineage({ id }: { id: string }) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-4 py-2 text-xs text-ink-3">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-brand" />This concept</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-brand-line bg-surface" />Ancestor</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-[#BFE3DA] bg-[#F1F8F6]" />Child</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-brand" />This concept</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-rule-strong bg-surface" />Ancestor</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-[#BCD8CC] bg-[#F1F6F3]" />Child</span>
         <span className="ml-auto tnum">{data ? `${fmtInt(data.nodes.filter((n) => n.role === "ancestor").length)} ancestors` : ""}</span>
       </div>
     </section>
@@ -154,7 +153,7 @@ export default function ConceptPage() {
   const depth = c ? (c.depth.shortest === c.depth.longest ? String(c.depth.shortest) : `${c.depth.shortest} to ${c.depth.longest}`) : "";
   return (
     <div className="pb-20">
-      <header className="border-b border-t-[3px] border-b-rule bg-surface" style={{ borderTopColor: c ? tagSwatch(c.tag ?? c.hierarchy?.name).bar : "transparent" }}>
+      <header className="border-b border-rule bg-surface">
         <div className="mx-auto max-w-[1440px] px-4 pb-6 pt-5 sm:px-6">
           <div className="min-h-[20px]">{c && <Breadcrumb key={c.id} path={c.path} />}</div>
           {isLoading || !c ? (
@@ -162,7 +161,7 @@ export default function ConceptPage() {
           ) : (
             <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="min-w-0 max-w-[78ch]">
-                <h1 className="text-xl font-semibold sm:text-2xl">{c.name}</h1>
+                <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{c.name}</h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-3">
                   <TagPill tag={c.tag} />
                   <Sctid id={c.id} />
@@ -196,9 +195,9 @@ export default function ConceptPage() {
 
               {c.synonyms.length > 0 && (
                 <Section title="Synonyms">
-                  <ul className="flex flex-wrap gap-1.5">
-                    {c.synonyms.map((s) => <li key={s} className="rounded-md border border-rule bg-surface px-2 py-0.5 text-sm text-ink-2">{s}</li>)}
-                  </ul>
+                  <p className="text-[14.5px] leading-7 text-ink-2">
+                    {c.synonyms.map((s, i) => <span key={s}>{i > 0 && <span className="text-ink-4">; </span>}{s}</span>)}
+                  </p>
                 </Section>
               )}
 

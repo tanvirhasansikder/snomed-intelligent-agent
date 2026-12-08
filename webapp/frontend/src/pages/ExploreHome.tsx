@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Search } from "lucide-react";
+import { FileText, Search } from "lucide-react";
 import { Command } from "cmdk";
 import { api, type Status } from "../api/client";
 import { fmtInt } from "../utils/labels";
@@ -30,8 +30,8 @@ function HeroSearch() {
   const showList = q.length > 1;
   return (
     <Command shouldFilter={false} loop label="Search concepts" className="relative">
-      <div className="flex h-14 items-center gap-3 rounded-xl border border-rule-strong bg-surface px-4 shadow-node focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
-        <Search size={20} className="shrink-0 text-ink-3" />
+      <div className="flex h-12 items-center gap-3 rounded border border-ink-4 bg-surface px-3.5 focus-within:border-brand focus-within:outline focus-within:outline-2 focus-within:outline-brand/20">
+        <Search size={18} className="shrink-0 text-ink-3" />
         <Command.Input
           value={text} onValueChange={setText} autoFocus aria-label="Search concepts"
           placeholder="Search by name, synonym or concept ID"
@@ -40,11 +40,11 @@ function HeroSearch() {
         {isFetching && <span className="h-1.5 w-1.5 animate-pulseline rounded-full bg-ink-3" aria-hidden />}
       </div>
       {showList && (
-        <Command.List className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 max-h-96 overflow-auto rounded-xl border border-rule bg-surface p-1.5 shadow-pop">
+        <Command.List className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-96 overflow-auto rounded border border-rule-strong bg-surface py-1 shadow-pop">
           {!isFetching && data.length === 0 && <Command.Empty className="px-3 py-4 text-sm text-ink-3">No concept matches “{q}”.</Command.Empty>}
           {data.map((h) => (
             <Command.Item key={h.id} value={h.id} onSelect={() => navigate(`/concept/${h.id}`)}
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5">
+              className="flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{h.name}</span>
                 <span className="mt-0.5 flex items-center gap-2 truncate text-xs text-ink-3"><TagPill tag={h.tag} />{h.hierarchy && h.hierarchy.id !== h.id ? `in ${h.hierarchy.name}` : ""}</span>
@@ -63,70 +63,82 @@ export default function ExploreHome({ status }: { status: Status }) {
   const hierarchies = [...(status.hierarchies ?? [])].sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
   const max = Math.max(1, ...hierarchies.map((h) => h.size ?? 0));
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-24 sm:px-6">
-      <section className="grid gap-10 pb-14 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-        <div className="max-w-[680px]">
-          <h1 className="text-2xl font-semibold sm:text-3xl sm:[text-wrap:balance] lg:whitespace-nowrap">Walk the SNOMED CT hierarchy</h1>
-          <p className="mt-4 max-w-[54ch] text-md text-ink-3">
-            Look up any clinical concept, see every IS_A link above and below it, and check how a language model answers
-            questions about it, claim by claim.
-          </p>
-          <div className="mt-8"><HeroSearch /></div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-ink-3">
-            <span className="mr-1">Start with</span>
-            {STARTERS.map((s) => (
-              <Link key={s.id} to={`/concept/${s.id}`} className="rounded-full border border-brand-line bg-surface px-3 py-1 text-brand-700 hover:border-brand hover:bg-brand-soft">
-                {s.name}
-              </Link>
-            ))}
+    <div className="pb-24">
+      <section className="border-b border-rule bg-surface">
+        <div className="mx-auto grid max-w-[1180px] gap-8 px-4 pb-9 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
+          <div className="max-w-[660px]">
+            <h1 className="font-serif text-2xl font-semibold">Find a concept</h1>
+            <p className="mt-2 text-ink-3">
+              Search the International Edition by name, synonym or concept ID, then follow its IS_A links up to the root and down to its subtypes.
+            </p>
+            <div className="mt-5"><HeroSearch /></div>
+            <p className="mt-3 text-sm text-ink-3">
+              For example:{" "}
+              {STARTERS.map((s, i) => (
+                <span key={s.id}>{i > 0 && ", "}<Link to={`/concept/${s.id}`} className="text-brand underline decoration-brand-line hover:decoration-brand">{s.name}</Link></span>
+              ))}
+            </p>
           </div>
+          <dl className="self-end border-l-[3px] border-brand pl-4 text-sm">
+            <dt className="text-ink-3">Release</dt><dd className="font-medium">International Edition, 1 February 2026</dd>
+            <dt className="mt-2.5 text-ink-3">View</dt><dd className="font-medium">International concepts only</dd>
+            <dt className="mt-2.5 text-ink-3">Size</dt>
+            <dd className="font-medium tnum">{fmtInt(status.concepts)} concepts, {fmtInt(status.edges)} IS_A links</dd>
+          </dl>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-rule pt-6 text-sm lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <div><dt className="text-ink-3">Release</dt><dd className="mt-0.5 font-medium">International Edition, 1 February 2026</dd></div>
-          <div><dt className="text-ink-3">View</dt><dd className="mt-0.5 font-medium">International concepts only</dd></div>
-          <div><dt className="text-ink-3">Concepts</dt><dd className="mt-0.5 text-lg font-semibold tnum">{fmtInt(status.concepts)}</dd></div>
-          <div><dt className="text-ink-3">IS_A links</dt><dd className="mt-0.5 text-lg font-semibold tnum">{fmtInt(status.edges)}</dd></div>
-        </dl>
       </section>
 
-      <section aria-labelledby="hier" className="border-t border-rule pt-10">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="hier" className="text-lg font-semibold">Top-level hierarchies</h2>
-          <p className="text-sm text-ink-3">Bar length is the number of concepts below each one.</p>
-        </div>
-        <ul className="grid gap-x-12 md:grid-cols-2">
-          {hierarchies.map((h) => (
-            <li key={h.id}>
-              <Link to={`/concept/${h.id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-rule py-2.5">
-                <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hierarchySwatch(h.name).bar }} /><span className="truncate text-[14.5px] group-hover:text-brand-700">{h.name}</span></span>
-                <span className="text-sm text-ink-3 tnum">{fmtInt(h.size)}</span>
-                <span className="col-span-2 mt-1.5 h-1 overflow-hidden rounded-full bg-wash">
-                  <span className="block h-full rounded-full transition-opacity group-hover:opacity-80" style={{ width: `${Math.max(0.6, ((h.size ?? 0) / max) * 100)}%`, background: hierarchySwatch(h.name).bar }} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mx-auto mt-10 grid max-w-[1180px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+        <section aria-labelledby="hier">
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-1.5">
+            <h2 id="hier" className="font-semibold">Top-level hierarchies</h2>
+            <span className="text-xs text-ink-3">concepts below each</span>
+          </div>
+          <table className="w-full text-[14.5px]">
+            <tbody>
+              {hierarchies.map((h) => (
+                <tr key={h.id} className="group border-b border-rule">
+                  <td className="py-2 pr-3">
+                    <Link to={`/concept/${h.id}`} className="flex items-center gap-2.5 group-hover:text-brand group-hover:underline">
+                      <span aria-hidden className="h-2.5 w-2.5 shrink-0" style={{ background: hierarchySwatch(h.name).bar }} />
+                      {h.name}
+                    </Link>
+                  </td>
+                  <td className="w-[38%] py-2 pr-3">
+                    <span className="block h-1.5 bg-wash">
+                      <span className="block h-full" style={{ width: `${Math.max(0.8, ((h.size ?? 0) / max) * 100)}%`, background: hierarchySwatch(h.name).bar }} />
+                    </span>
+                  </td>
+                  <td className="w-20 py-2 text-right text-ink-3 tnum">{fmtInt(h.size)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-      <section aria-labelledby="try" className="mt-16 grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-16">
-        <div>
-          <h2 id="try" className="text-lg font-semibold">Ask and verify</h2>
-          <p className="mt-2 text-ink-3">
-            Pick a question, choose what evidence the model sees, and watch each claim in its answer get checked against the release.
-          </p>
-        </div>
-        <ul className="divide-y divide-rule border-y border-rule">
-          {QUESTIONS.map((q) => (
-            <li key={q.q}>
-              <Link to={`/ask?${q.q}`} className="group flex items-center justify-between gap-4 py-4 text-md hover:text-brand-700">
-                {q.text}
-                <ArrowUpRight size={18} className="shrink-0 text-ink-4 group-hover:text-brand" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <aside className="space-y-8">
+          <section aria-labelledby="note-h" className="border border-rule bg-surface p-5">
+            <h2 id="note-h" className="flex items-center gap-2 font-semibold"><FileText size={16} className="text-brand" />Start from a patient note</h2>
+            <p className="mt-2 text-sm text-ink-3">
+              Paste a clinical note and see which SNOMED CT concepts it mentions, where each one sits in the hierarchy, and where they meet.
+              The note stays on this computer.
+            </p>
+            <Link to="/note" className="btn-primary mt-4">Open the note reader</Link>
+          </section>
+
+          <section aria-labelledby="try">
+            <h2 id="try" className="border-b-2 border-ink pb-1.5 font-semibold">Ask and verify</h2>
+            <p className="mt-2 text-sm text-ink-3">Each claim in the model's answer is checked against the release.</p>
+            <ul className="mt-2">
+              {QUESTIONS.map((q) => (
+                <li key={q.q} className="border-b border-rule py-2.5">
+                  <Link to={`/ask?${q.q}`} className="text-[14.5px] text-brand underline decoration-brand-line hover:decoration-brand">{q.text}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

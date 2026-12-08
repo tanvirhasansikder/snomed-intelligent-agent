@@ -19,8 +19,8 @@ export default function CommandSearch({ open, onOpenChange }: { open: boolean; o
   return (
     <Command.Dialog
       open={open} onOpenChange={onOpenChange} shouldFilter={false} loop label="Search concepts"
-      overlayClassName="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[2px]"
-      contentClassName="fixed inset-x-0 top-[12vh] z-50 mx-auto w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-xl border border-rule bg-surface shadow-pop animate-rise"
+      overlayClassName="fixed inset-0 z-40 bg-ink/30"
+      contentClassName="fixed inset-x-0 top-[12vh] z-50 mx-auto w-[min(640px,calc(100vw-24px))] overflow-hidden rounded border border-rule-strong bg-surface shadow-pop"
     >
       <div className="flex h-14 items-center gap-3 border-b border-rule px-4">
         <Search size={18} className="text-ink-3" />
@@ -45,7 +45,7 @@ export default function CommandSearch({ open, onOpenChange }: { open: boolean; o
               <Command.Item
                 key={h.id} value={h.id}
                 onSelect={() => { onOpenChange(false); navigate(`/concept/${h.id}`); }}
-                className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5"
+                className="group flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{h.name}</span>
