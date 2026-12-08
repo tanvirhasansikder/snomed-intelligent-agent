@@ -465,7 +465,9 @@ def note_analyze(req: NoteRequest):
                          "context": m["context"], "concept": _note_concept(demo, best),
                          "alternatives": [_note_concept(demo, c) for c in others],
                          "more_alternatives": max(0, len(m["concept_ids"]) - 1 - len(others))})
-        entry = concepts.setdefault(best, dict(_note_concept(demo, best), mentions=[], contexts=[]))
+        entry = concepts.setdefault(best, dict(_note_concept(demo, best), mentions=[], contexts=[],
+                                               parents=sorted((_concept_ref(demo, p) for p in demo.graph.parents_of(best)),
+                                                              key=lambda r: r["name"].lower())[:4]))
         entry["mentions"].append(len(mentions) - 1)
         entry["contexts"].append(m["context"])
     for entry in concepts.values():
@@ -478,6 +480,24 @@ def note_analyze(req: NoteRequest):
 
 class NoteGraphRequest(BaseModel):
     ids: list[str] = Field(..., min_length=1, max_length=40)
+    summary: bool = False
+
+
+def _steps_up(graph, child, parent):
+    """Fewest IS_A steps from child up to parent (parent is an ancestor of child)."""
+    frontier, seen, steps = {child}, {child}, 0
+    while frontier:
+        steps += 1
+        nxt = set()
+        for n in frontier:
+            for p in graph.parents_of(n):
+                if p == parent:
+                    return steps
+                if p not in seen:
+                    seen.add(p)
+                    nxt.add(p)
+        frontier = nxt
+    return None
 
 
 @app.post("/api/note/graph")
@@ -496,7 +516,20 @@ def note_graph(req: NoteGraphRequest):
             nodes.add(a)
     if ROOT_ID not in focus:          # everything meets at the root, so it says nothing here
         nodes.discard(ROOT_ID)
-    edges = [{"child": c, "parent": p} for c in nodes for p in graph.parents_of(c) if p in nodes]
+    if req.summary:
+        # keep the note's concepts, the ancestors two or more of them share, and the top-level hierarchies;
+        # link each kept concept to its nearest kept ancestors and say how many IS_A steps that link stands for
+        tops = set(state.top_level)
+        nodes = {n for n in nodes if n in focus or below[n] >= 2 or n in tops}
+        edges = []
+        for c in nodes:
+            ups = graph.ancestors(c) & nodes
+            nearest = [p for p in ups if not any(p in graph.ancestors(q) for q in ups if q != p)]
+            for p in nearest:
+                steps = _steps_up(graph, c, p)
+                edges.append({"child": c, "parent": p, "steps": steps})
+    else:
+        edges = [{"child": c, "parent": p, "steps": 1} for c in nodes for p in graph.parents_of(c) if p in nodes]
     out = []
     for n in sorted(nodes):
         role = "focus" if n in focus else ("shared" if below[n] >= 2 else "ancestor")

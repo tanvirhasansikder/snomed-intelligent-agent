@@ -12,8 +12,8 @@ import ResultsPage from "./pages/ResultsPage";
 import NotePage from "./pages/NotePage";
 
 const NAV = [
-  { to: "/", label: "Explore", end: false, match: (p: string) => p === "/" || p.startsWith("/concept") },
-  { to: "/note", label: "Patient note", end: true, match: (p: string) => p.startsWith("/note") },
+  { to: "/", label: "Patient note", end: true, match: (p: string) => p === "/" || p.startsWith("/note") },
+  { to: "/explore", label: "Explore concepts", end: false, match: (p: string) => p.startsWith("/explore") || p.startsWith("/concept") },
   { to: "/ask", label: "Ask and verify", end: true, match: (p: string) => p.startsWith("/ask") },
   { to: "/results", label: "Results", end: true, match: (p: string) => p.startsWith("/results") },
 ];
@@ -102,7 +102,8 @@ export default function App() {
         {s && !s.ready && !s.error && <Loading seconds={s.loading_seconds} />}
         {s?.ready && (
           <Routes>
-            <Route path="/" element={<ExploreHome status={s} />} />
+            <Route path="/" element={<NotePage status={s} />} />
+            <Route path="/explore" element={<ExploreHome status={s} />} />
             <Route path="/concept/:id" element={<ConceptPage />} />
             <Route path="/note" element={<NotePage status={s} />} />
             <Route path="/ask" element={<AskPage status={s} />} />

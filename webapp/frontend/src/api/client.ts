@@ -17,11 +17,11 @@ export type NoteMention = {
   context: "negated" | "history" | "family" | null;
   concept: NoteConcept; alternatives: NoteConcept[]; more_alternatives: number;
 };
-export type NoteFound = NoteConcept & { mentions: number[]; count: number; context: NoteMention["context"] | "mixed" };
+export type NoteFound = NoteConcept & { mentions: number[]; count: number; context: NoteMention["context"] | "mixed"; parents?: Ref[] };
 export type NoteAnalysis = { mentions: NoteMention[]; concepts: NoteFound[]; characters: number; index_names: number };
 export type NoteGraph = {
   focus: string[]; nodes: (Ref & { role: "focus" | "shared" | "ancestor"; shared: number })[];
-  edges: { child: string; parent: string }[]; meeting_points: (Ref & { shared: number })[];
+  edges: { child: string; parent: string; steps: number | null }[]; meeting_points: (Ref & { shared: number })[];
 };
 
 export type SearchHit = Ref & { hierarchy: Hierarchy | null };
@@ -101,5 +101,6 @@ export const api = {
   results: () => call<{ stages: Stage[] }>("/api/results"),
   analyzeNote: (text: string, allTypes: boolean) =>
     call<NoteAnalysis>("/api/note/analyze", { method: "POST", body: JSON.stringify({ text, all_types: allTypes }) }),
-  noteGraph: (ids: string[]) => call<NoteGraph>("/api/note/graph", { method: "POST", body: JSON.stringify({ ids }) }),
+  noteGraph: (ids: string[], summary: boolean) =>
+    call<NoteGraph>("/api/note/graph", { method: "POST", body: JSON.stringify({ ids, summary }) }),
 };

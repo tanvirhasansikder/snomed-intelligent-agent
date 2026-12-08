@@ -59,7 +59,7 @@ function HeroSearch() {
 }
 
 export default function ExploreHome({ status }: { status: Status }) {
-  useTitle("");
+  useTitle("Explore concepts");
   const hierarchies = [...(status.hierarchies ?? [])].sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
   const max = Math.max(1, ...hierarchies.map((h) => h.size ?? 0));
   return (
@@ -123,7 +123,7 @@ export default function ExploreHome({ status }: { status: Status }) {
               Paste a clinical note and see which SNOMED CT concepts it mentions, where each one sits in the hierarchy, and where they meet.
               The note stays on this computer.
             </p>
-            <Link to="/note" className="btn-primary mt-4">Open the note reader</Link>
+            <Link to="/" className="btn-primary mt-4">Open the note reader</Link>
           </section>
 
           <section aria-labelledby="try">

@@ -14,7 +14,7 @@ export type GraphNode = {
 };
 export type GraphEdge = {
   child: string; parent: string;
-  variant?: "plain" | "evidence" | "withheld" | "supported" | "memory" | "false" | "unknown" | "muted";
+  variant?: "plain" | "evidence" | "withheld" | "supported" | "memory" | "false" | "unknown" | "muted" | "skip";
   label?: string;
 };
 
@@ -36,6 +36,7 @@ const NODE_STYLE: Record<GraphNode["variant"], string> = {
 const EDGE_STYLE: Record<NonNullable<GraphEdge["variant"]>, { stroke: string; dash?: string; width: number }> = {
   plain: { stroke: "#9AA6B8", width: 1.2 },
   muted: { stroke: "#A6C9BB", width: 1.2 },
+  skip: { stroke: "#9AA6B8", width: 1.3, dash: "5 4" },
   evidence: { stroke: "#959D99", width: 1.3 },
   withheld: { stroke: "#B3B9B5", width: 1.3, dash: "2 5" },
   supported: { stroke: "#1E7A5A", width: 2.4 },
@@ -94,7 +95,7 @@ function Inner({ nodes, edges, onOpen, height, fitKey, focusIds, scrollPans, fit
         label: e.label, labelStyle: { fontSize: 10.5, fontFamily: "Public Sans", fill: "#646D69" },
         labelBgStyle: { fill: "#F7F8F6" }, labelBgPadding: [3, 2] as [number, number],
         style: { stroke: s.stroke, strokeWidth: s.width, strokeDasharray: s.dash },
-        markerStart: ["plain", "muted"].includes(e.variant ?? "plain") ? undefined : { type: MarkerType.ArrowClosed, color: s.stroke, width: 13, height: 13 },
+        markerStart: ["plain", "muted", "skip"].includes(e.variant ?? "plain") ? undefined : { type: MarkerType.ArrowClosed, color: s.stroke, width: 13, height: 13 },
         selectable: false, focusable: false,
       };
     });

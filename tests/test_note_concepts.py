@@ -141,7 +141,7 @@ def test_note_graph_api(client):
     roles = {n["id"]: n["role"] for n in body["nodes"]}
     assert roles[AMI] == roles[HTN] == roles[ASTHMA] == "focus"
     assert roles[CVS] == "shared" and roles[FINDING] == "shared" and roles[MI] == "ancestor" and ROOT_ID not in roles
-    assert {"child": AMI, "parent": MI} in body["edges"]
+    assert {"child": AMI, "parent": MI, "steps": 1} in body["edges"]
     assert [p["id"] for p in body["meeting_points"]][:2] == [FINDING, CVS]
     assert client.post("/api/note/graph", json={"ids": ["1"]}).status_code == 404
 
@@ -149,3 +149,16 @@ def test_note_graph_api(client):
 def test_synonym_shared_by_two_concepts_prefers_the_general_one(matcher):
     m = matcher.find("ECG done.")[0]
     assert m["concept_ids"] == [ECG, ECG_ECTOPICS]       # the finding stays as an alternative
+
+
+def test_note_graph_summary_keeps_shared_ancestors_and_counts_steps(client):
+    body = client.post("/api/note/graph", json={"ids": [AMI, HTN, ASTHMA], "summary": True}).json()
+    ids = {n["id"] for n in body["nodes"]}
+    assert {AMI, HTN, ASTHMA, CVS, FINDING} <= ids and MI not in ids and RESP not in ids
+    assert {"child": AMI, "parent": CVS, "steps": 2} in body["edges"]
+    assert {"child": ASTHMA, "parent": FINDING, "steps": 2} in body["edges"]
+
+
+def test_analyze_lists_parents(client):
+    body = client.post("/api/note/analyze", json={"text": "Acute myocardial infarction."}).json()
+    assert [p["id"] for p in body["concepts"][0]["parents"]] == [MI]

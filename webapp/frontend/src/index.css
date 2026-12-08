@@ -46,9 +46,10 @@
   background-size: 24px 24px;
 }
 
-/* ruled lines behind the note while typing, matched to the 30px line height */
-.note-lines {
-  background-image: linear-gradient(to bottom, transparent 29px, #E6E9E5 29px);
+/* the note: yellow legal-pad paper with ruled lines matched to the 30px line height */
+.legal-pad {
+  background-color: #FEF8DD;
+  background-image: linear-gradient(to bottom, transparent 29px, #E9DDB2 29px);
   background-size: 100% 30px;
   background-position: 0 7px;
   background-attachment: local;

@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronRight, MessageSquareText, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquareText, Maximize2, Minimize2 } from "lucide-react";
 import { api, ApiError, type Concept, type Ref } from "../api/client";
 import HierarchyGraph, { type GraphEdge, type GraphNode } from "../components/HierarchyGraph";
 import { ErrorNote, TagPill, Section, Sctid, Skeleton } from "../components/bits";
 import { fmtInt } from "../utils/labels";
 import { useDebounced, useMedia, useTitle } from "../utils/hooks";
+import { noteStore } from "../utils/noteStore";
 
 function Breadcrumb({ path }: { path: Ref[] }) {
   const [open, setOpen] = useState(false);
@@ -139,6 +140,7 @@ function Lineage({ id }: { id: string }) {
 export default function ConceptPage() {
   const { id = "" } = useParams();
   const { data: c, error, isLoading } = useQuery({ queryKey: ["concept", id], queryFn: () => api.concept(id) });
+  const fromNote = noteStore.hasNote();
   useTitle(c?.name ?? "Concept");
 
   if (error) {
@@ -155,6 +157,11 @@ export default function ConceptPage() {
     <div className="pb-20">
       <header className="border-b border-rule bg-surface">
         <div className="mx-auto max-w-[1440px] px-4 pb-6 pt-5 sm:px-6">
+          {fromNote && (
+            <Link to="/" className="mb-3 inline-flex items-center gap-1 rounded-sm bg-marker-soft px-2 py-1 text-sm font-medium text-ink hover:bg-marker">
+              <ChevronLeft size={15} />Back to the patient note
+            </Link>
+          )}
           <div className="min-h-[20px]">{c && <Breadcrumb key={c.id} path={c.path} />}</div>
           {isLoading || !c ? (
             <div className="mt-4 space-y-3"><Skeleton className="h-9 w-2/5" /><Skeleton className="h-4 w-1/4" /></div>
